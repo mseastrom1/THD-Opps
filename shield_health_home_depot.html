@@ -215,22 +215,22 @@ tbody tr:hover td{background:#1a1a1a}
             <td><div class="i-type">Workday</div></td>
             <td><span class="pill p-part">Partial</span></td>
             <td>
-              <div style="color:#fbbf24;font-size:12px;font-weight:600">≤ 18 Nov 2026</div>
-              <div style="color:#666666;font-size:11px">no prior success in history</div>
+              <div style="color:#fbbf24;font-size:12px;font-weight:600">Since 18 Nov 2026</div>
+              <div style="color:#666666;font-size:11px">every job has returned partial</div>
             </td>
-            <td><span class="err">Missing Credentials — integration credentials not configured</span></td>
-            <td><span class="fix">Re-enter or update the Workday API credentials (service account / API key) in the Shield integration configuration under Settings → Credentials.</span></td>
+            <td><span class="err">Some jobs failing with tenant_maintenance; integration runs but cannot complete all data collection steps</span></td>
+            <td><span class="fix">Check Workday tenant maintenance windows; if maintenance is not scheduled, review which specific data collection steps are failing in job logs and verify service account permissions.</span></td>
           </tr>
           <tr>
             <td><div class="i-name">Google Workspace (S05603)</div></td>
             <td><div class="i-type">GWS Admin</div></td>
             <td><span class="pill p-part">Partial</span></td>
             <td>
-              <div style="color:#fbbf24;font-size:12px;font-weight:600">≤ 18 Nov 2026</div>
-              <div style="color:#666666;font-size:11px">no prior success in history</div>
+              <div style="color:#fbbf24;font-size:12px;font-weight:600">Since 18 Nov 2026</div>
+              <div style="color:#666666;font-size:11px">started failed, all subsequent jobs partial</div>
             </td>
-            <td><span class="err">Missing permissions to SSO with third-party IdP — custom role lacks "Groups &gt; Read"</span></td>
-            <td><span class="fix">In Google Workspace Admin Console, add the <code style="color:#fc0000">Groups &gt; Read</code> permission to the custom role used by the Shield service account so it can read SSO status with the third-party IdP.</span></td>
+            <td><span class="err">Integration currently in-progress (state: started); job history shows consistently partial — one or more data collection actions not completing</span></td>
+            <td><span class="fix">Review system logs for which specific GWS actions are failing. Verify the Shield service account has all required Admin SDK scopes, particularly for any actions returning partial data.</span></td>
           </tr>
         </tbody>
       </table>
@@ -258,19 +258,19 @@ tbody tr:hover td{background:#1a1a1a}
         <tbody>
 
           <tr>
-            <td><div class="i-name">Gemini Enterprise (S05602)</div><div class="i-type" style="margin-top:4px;color:#f87171;font-size:11px">Failed since 21 Nov 2026 (~10 days ago)</div></td>
+            <td><div class="i-name">Gemini Enterprise (S05602)</div><div class="i-type" style="margin-top:4px;color:#f87171;font-size:11px">Failing since 21 Nov 2026</div></td>
             <td><div class="i-type">Gemini Enterprise</div></td>
             <td class="cnt">1</td>
-            <td><span class="err">Failed to refresh OAuth token — Google OAuth credentials expired or revoked</span></td>
-            <td><span class="fix">Re-authorize the Gemini Enterprise integration via OAuth in Shield. Verify the Google Workspace OAuth app consent has not been revoked, then reconnect the integration.</span></td>
+            <td><span class="err">authentication_failure — Failed to refresh OAuth token</span></td>
+            <td><span class="fix">Re-authorize the Gemini Enterprise integration in Shield. The OAuth token has expired or been revoked — reconnect via OAuth to restore data collection.</span></td>
           </tr>
 
           <tr>
-            <td><div class="i-name">Azure DevOps for IDW Platform (S04112)</div><div class="i-type" style="margin-top:4px;color:#666666;font-size:11px">No job history on record</div></td>
+            <td><div class="i-name">Azure DevOps for IDW Platform (S04112)</div><div class="i-type" style="margin-top:4px;color:#666666;font-size:11px">suspended_integration — no job history</div></td>
             <td><div class="i-type">Azure DevOps</div></td>
             <td class="cnt">0</td>
-            <td><span class="err">No job history — integration may never have successfully run; root cause unknown</span></td>
-            <td><span class="fix">Re-run the integration to surface specific errors. If no data is returned, verify the Azure DevOps PAT or service principal credentials are configured correctly, or remove the integration if it is stale.</span></td>
+            <td><span class="err">suspended_integration — OAuth configuration is incomplete; integration has never successfully run</span></td>
+            <td><span class="fix">Complete the OAuth configuration for this integration. Navigate to the Azure DevOps integration settings in Shield and provide valid credentials or re-authorize the OAuth connection.</span></td>
           </tr>
 
         </tbody>
@@ -280,7 +280,7 @@ tbody tr:hover td{background:#1a1a1a}
 
 </div>
 
-<div class="ftr">Falcon Shield · Home Depot - Primary (us1) · 1 Dec 2026 · 218 integrations total</div>
+<div class="ftr">Falcon Shield · Home Depot - Primary (us1) · 1 Dec 2026 · 218 integrations · data from Shield Admin API</div>
 
 <script>
 const types = [
@@ -291,9 +291,9 @@ const types = [
   {n:'Microsoft Power Platform',t:3,   f:0},
   {n:'ServiceNow',              t:2,   f:0},
   {n:'DocuSign (Multi-Account)',t:2,   f:0},
+  {n:'SendGrid',                t:2,   f:0},
+  {n:'Teams',                   t:2,   f:0},
   {n:'SharePoint + OneDrive',   t:2,   f:0},
-  {n:'Gemini Enterprise',       t:1,   f:1},
-  {n:'Azure DevOps',            t:1,   f:1},
 ];
 const max = Math.max(...types.map(x=>x.t));
 const wrap = document.getElementById('tbars');
