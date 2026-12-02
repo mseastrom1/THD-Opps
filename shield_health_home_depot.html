@@ -6,53 +6,53 @@
 <title>Home Depot · Shield Integration Health</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{background:#0d0f17;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
+body{background:#0d0d0d;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
 
-.hdr{background:#131620;border-bottom:1px solid #1e2232;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.hdr{background:#111111;border-bottom:1px solid #2a2a2a;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
 .hdr-l{display:flex;align-items:center;gap:14px}
-.shield{width:38px;height:38px;background:linear-gradient(135deg,#2563eb,#1e40af);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.shield{width:38px;height:38px;background:linear-gradient(135deg,#fc0000,#a80000);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
 .hdr-title h1{font-size:17px;font-weight:600;color:#f1f5f9}
-.hdr-title p{font-size:12px;color:#4b5775;margin-top:1px}
+.hdr-title p{font-size:12px;color:#666666;margin-top:1px}
 .hdr-r{text-align:right}
-.ts{font-size:12px;color:#4b5775}
-.env{display:inline-block;background:#0f2244;color:#60a5fa;border:1px solid #1d4ed840;border-radius:4px;padding:2px 9px;font-size:11px;font-weight:600;margin-top:3px}
+.ts{font-size:12px;color:#666666}
+.env{display:inline-block;background:#2a0000;color:#fc0000;border:1px solid #fc000040;border-radius:4px;padding:2px 9px;font-size:11px;font-weight:600;margin-top:3px}
 
 .main{padding:24px 32px;max-width:1360px;margin:0 auto}
 
 .kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
-.kpi{background:#131620;border:1px solid #1e2232;border-radius:8px;padding:16px 18px;position:relative;overflow:hidden}
+.kpi{background:#111111;border:1px solid #2a2a2a;border-radius:8px;padding:16px 18px;position:relative;overflow:hidden}
 .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
-.kpi.k-total::before{background:#3b82f6}
+.kpi.k-total::before{background:#fc0000}
 .kpi.k-ok::before{background:#22c55e}
 .kpi.k-fail::before{background:#ef4444}
 .kpi.k-partial::before{background:#f59e0b}
-.kpi.k-issues::before{background:#a855f7}
-.kpi-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#4b5775;margin-bottom:5px}
+.kpi.k-issues::before{background:#ff6600}
+.kpi-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#666666;margin-bottom:5px}
 .kpi-val{font-size:30px;font-weight:700;line-height:1;margin-bottom:3px}
-.kpi.k-total .kpi-val{color:#93c5fd}
+.kpi.k-total .kpi-val{color:#fc0000}
 .kpi.k-ok .kpi-val{color:#4ade80}
 .kpi.k-fail .kpi-val{color:#f87171}
 .kpi.k-partial .kpi-val{color:#fbbf24}
-.kpi.k-issues .kpi-val{color:#c084fc}
-.kpi-sub{font-size:12px;color:#4b5775}
+.kpi.k-issues .kpi-val{color:#ff8533}
+.kpi-sub{font-size:12px;color:#666666}
 
 .row2{display:grid;grid-template-columns:380px 1fr;gap:14px;margin-bottom:22px}
-.card{background:#131620;border:1px solid #1e2232;border-radius:8px;padding:20px}
-.card-ttl{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:16px}
+.card{background:#111111;border:1px solid #2a2a2a;border-radius:8px;padding:20px}
+.card-ttl{font-size:11px;font-weight:600;color:#666666;text-transform:uppercase;letter-spacing:.07em;margin-bottom:16px}
 
 .donut-wrap{display:flex;align-items:center;gap:22px}
 .leg{display:flex;flex-direction:column;gap:9px;flex:1}
 .leg-item{display:flex;align-items:center;gap:8px}
 .leg-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
-.leg-name{color:#94a3b8;font-size:12px;flex:1}
+.leg-name{color:#aaaaaa;font-size:12px;flex:1}
 .leg-val{font-weight:600;color:#e2e8f0;font-size:12px}
-.leg-pct{color:#4b5775;font-size:11px;margin-left:3px}
+.leg-pct{color:#666666;font-size:11px;margin-left:3px}
 
 .tbars{display:flex;flex-direction:column;gap:9px}
 .tbar-hdr{display:flex;justify-content:space-between;margin-bottom:4px}
-.tbar-name{font-size:12px;color:#cbd5e1}
-.tbar-cnt{font-size:11px;color:#4b5775}
-.tbar-track{height:7px;background:#1e2232;border-radius:4px;overflow:hidden;display:flex}
+.tbar-name{font-size:12px;color:#cccccc}
+.tbar-cnt{font-size:11px;color:#666666}
+.tbar-track{height:7px;background:#2a2a2a;border-radius:4px;overflow:hidden;display:flex}
 .tbar-fill{height:100%}
 .f-ok{background:#22c55e}
 .f-fail{background:#ef4444}
@@ -66,12 +66,12 @@ body{background:#0d0f17;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
 .attn{margin-bottom:22px}
 
 table{width:100%;border-collapse:collapse}
-th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#4b5775;padding:9px 14px;border-bottom:1px solid #1e2232;font-weight:600;background:#0f1119}
-td{padding:10px 14px;border-bottom:1px solid #161926;vertical-align:top}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#666666;padding:9px 14px;border-bottom:1px solid #2a2a2a;font-weight:600;background:#0a0a0a}
+td{padding:10px 14px;border-bottom:1px solid #1a1a1a;vertical-align:top}
 tr:last-child td{border-bottom:none}
-tbody tr:hover td{background:#161926}
+tbody tr:hover td{background:#1a1a1a}
 .i-name{color:#e2e8f0;font-weight:500;font-size:13px}
-.i-type{color:#4b5775;font-size:11px;margin-top:2px}
+.i-type{color:#666666;font-size:11px;margin-top:2px}
 .pill{display:inline-block;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600}
 .p-fail{background:#ef444415;color:#f87171;border:1px solid #ef444430}
 .p-part{background:#f59e0b15;color:#fbbf24;border:1px solid #f59e0b30}
@@ -79,12 +79,12 @@ tbody tr:hover td{background:#161926}
 .fix{color:#86efac;font-size:12px}
 .cnt{color:#f87171;font-weight:600;font-size:13px}
 
-.grp-hdr td{background:#0b0d13!important;color:#4b5775;font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:7px 14px;font-weight:600;cursor:pointer;user-select:none;border-bottom:1px solid #1e2232}
-.grp-hdr:hover td{background:#101420!important}
+.grp-hdr td{background:#080808!important;color:#666666;font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:7px 14px;font-weight:600;cursor:pointer;user-select:none;border-bottom:1px solid #2a2a2a}
+.grp-hdr:hover td{background:#111111!important}
 .tog{float:right;transition:transform .15s;display:inline-block}
 .tog.closed{transform:rotate(-90deg)}
 
-.ftr{text-align:center;padding:18px;color:#2a3045;font-size:12px;border-top:1px solid #161926;margin-top:12px}
+.ftr{text-align:center;padding:18px;color:#333333;font-size:12px;border-top:1px solid #1a1a1a;margin-top:12px}
 </style>
 </head>
 <body>
@@ -147,14 +147,14 @@ tbody tr:hover td{background:#161926}
           Disabled   73/218 → 117.6  rotate(149.4 70 70)
         -->
         <svg width="150" height="150" viewBox="0 0 140 140">
-          <circle cx="70" cy="70" r="56" fill="none" stroke="#1e2232" stroke-width="22"/>
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#2a2a2a" stroke-width="22"/>
           <circle cx="70" cy="70" r="56" fill="none" stroke="#22c55e" stroke-width="22"
             stroke-dasharray="227.6 999" transform="rotate(-90 70 70)"/>
           <circle cx="70" cy="70" r="56" fill="none" stroke="#ef4444" stroke-width="22"
             stroke-dasharray="3.2 999" transform="rotate(142.8 70 70)"/>
           <circle cx="70" cy="70" r="56" fill="none" stroke="#f59e0b" stroke-width="22"
             stroke-dasharray="3.2 999" transform="rotate(146.1 70 70)"/>
-          <circle cx="70" cy="70" r="56" fill="none" stroke="#252a3d" stroke-width="22"
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#2a2a2a" stroke-width="22"
             stroke-dasharray="117.6 999" transform="rotate(149.4 70 70)"/>
           <text x="70" y="64" text-anchor="middle" fill="#f1f5f9" font-size="20" font-weight="700" font-family="system-ui">218</text>
           <text x="70" y="80" text-anchor="middle" fill="#4b5775" font-size="11" font-family="system-ui">integrations</text>
@@ -166,7 +166,7 @@ tbody tr:hover td{background:#161926}
             <span class="leg-val">141</span><span class="leg-pct">64.7%</span>
           </div>
           <div class="leg-item">
-            <div class="leg-dot" style="background:#252a3d"></div>
+            <div class="leg-dot" style="background:#2a2a2a"></div>
             <span class="leg-name">Not run / disabled</span>
             <span class="leg-val">73</span><span class="leg-pct">33.5%</span>
           </div>
@@ -216,7 +216,7 @@ tbody tr:hover td{background:#161926}
             <td><span class="pill p-part">Partial</span></td>
             <td>
               <div style="color:#fbbf24;font-size:12px;font-weight:600">≤ 18 Nov 2026</div>
-              <div style="color:#4b5775;font-size:11px">no prior success in history</div>
+              <div style="color:#666666;font-size:11px">no prior success in history</div>
             </td>
             <td><span class="err">Missing Credentials — integration credentials not configured</span></td>
             <td><span class="fix">Re-enter or update the Workday API credentials (service account / API key) in the Shield integration configuration under Settings → Credentials.</span></td>
@@ -227,10 +227,10 @@ tbody tr:hover td{background:#161926}
             <td><span class="pill p-part">Partial</span></td>
             <td>
               <div style="color:#fbbf24;font-size:12px;font-weight:600">≤ 18 Nov 2026</div>
-              <div style="color:#4b5775;font-size:11px">no prior success in history</div>
+              <div style="color:#666666;font-size:11px">no prior success in history</div>
             </td>
             <td><span class="err">Missing permissions to SSO with third-party IdP — custom role lacks "Groups &gt; Read"</span></td>
-            <td><span class="fix">In Google Workspace Admin Console, add the <code style="color:#93c5fd">Groups &gt; Read</code> permission to the custom role used by the Shield service account so it can read SSO status with the third-party IdP.</span></td>
+            <td><span class="fix">In Google Workspace Admin Console, add the <code style="color:#fc0000">Groups &gt; Read</code> permission to the custom role used by the Shield service account so it can read SSO status with the third-party IdP.</span></td>
           </tr>
         </tbody>
       </table>
@@ -266,7 +266,7 @@ tbody tr:hover td{background:#161926}
           </tr>
 
           <tr>
-            <td><div class="i-name">Azure DevOps for IDW Platform (S04112)</div><div class="i-type" style="margin-top:4px;color:#4b5775;font-size:11px">No job history on record</div></td>
+            <td><div class="i-name">Azure DevOps for IDW Platform (S04112)</div><div class="i-type" style="margin-top:4px;color:#666666;font-size:11px">No job history on record</div></td>
             <td><div class="i-type">Azure DevOps</div></td>
             <td class="cnt">0</td>
             <td><span class="err">No job history — integration may never have successfully run; root cause unknown</span></td>
