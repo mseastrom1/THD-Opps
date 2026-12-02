@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hyatt · Shield Integration Health</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0f17;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
+
+.hdr{background:#131620;border-bottom:1px solid #1e2232;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.hdr-l{display:flex;align-items:center;gap:14px}
+.shield{width:38px;height:38px;background:linear-gradient(135deg,#2563eb,#1e40af);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.hdr-title h1{font-size:17px;font-weight:600;color:#f1f5f9}
+.hdr-title p{font-size:12px;color:#4b5775;margin-top:1px}
+.hdr-r{text-align:right}
+.ts{font-size:12px;color:#4b5775}
+.env{display:inline-block;background:#0f2244;color:#60a5fa;border:1px solid #1d4ed840;border-radius:4px;padding:2px 9px;font-size:11px;font-weight:600;margin-top:3px}
+
+.main{padding:24px 32px;max-width:1360px;margin:0 auto}
+
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+.kpi{background:#131620;border:1px solid #1e2232;border-radius:8px;padding:16px 18px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi.k-total::before{background:#3b82f6}
+.kpi.k-ok::before{background:#22c55e}
+.kpi.k-fail::before{background:#ef4444}
+.kpi.k-partial::before{background:#f59e0b}
+.kpi.k-issues::before{background:#a855f7}
+.kpi-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#4b5775;margin-bottom:5px}
+.kpi-val{font-size:30px;font-weight:700;line-height:1;margin-bottom:3px}
+.kpi.k-total .kpi-val{color:#93c5fd}
+.kpi.k-ok .kpi-val{color:#4ade80}
+.kpi.k-fail .kpi-val{color:#f87171}
+.kpi.k-partial .kpi-val{color:#fbbf24}
+.kpi.k-issues .kpi-val{color:#c084fc}
+.kpi-sub{font-size:12px;color:#4b5775}
+
+.row2{display:grid;grid-template-columns:380px 1fr;gap:14px;margin-bottom:22px}
+.card{background:#131620;border:1px solid #1e2232;border-radius:8px;padding:20px}
+.card-ttl{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:16px}
+
+.donut-wrap{display:flex;align-items:center;gap:22px}
+.leg{display:flex;flex-direction:column;gap:9px;flex:1}
+.leg-item{display:flex;align-items:center;gap:8px}
+.leg-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.leg-name{color:#94a3b8;font-size:12px;flex:1}
+.leg-val{font-weight:600;color:#e2e8f0;font-size:12px}
+.leg-pct{color:#4b5775;font-size:11px;margin-left:3px}
+
+.tbars{display:flex;flex-direction:column;gap:9px}
+.tbar-hdr{display:flex;justify-content:space-between;margin-bottom:4px}
+.tbar-name{font-size:12px;color:#cbd5e1}
+.tbar-cnt{font-size:11px;color:#4b5775}
+.tbar-track{height:7px;background:#1e2232;border-radius:4px;overflow:hidden;display:flex}
+.tbar-fill{height:100%}
+.f-ok{background:#22c55e}
+.f-fail{background:#ef4444}
+.f-part{background:#f59e0b}
+.f-dis{background:#2d3348}
+
+.sec-hdr{font-size:14px;font-weight:600;color:#e2e8f0;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.badge{display:inline-block;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:600}
+.bdg-fail{background:#ef444415;color:#f87171;border:1px solid #ef444430}
+.bdg-warn{background:#f59e0b15;color:#fbbf24;border:1px solid #f59e0b30}
+.attn{margin-bottom:22px}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#4b5775;padding:9px 14px;border-bottom:1px solid #1e2232;font-weight:600;background:#0f1119}
+td{padding:10px 14px;border-bottom:1px solid #161926;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#161926}
+.i-name{color:#e2e8f0;font-weight:500;font-size:13px}
+.i-type{color:#4b5775;font-size:11px;margin-top:2px}
+.pill{display:inline-block;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600}
+.p-fail{background:#ef444415;color:#f87171;border:1px solid #ef444430}
+.p-part{background:#f59e0b15;color:#fbbf24;border:1px solid #f59e0b30}
+.err{color:#fca5a5;font-size:12px}
+.fix{color:#86efac;font-size:12px}
+.cnt{color:#f87171;font-weight:600;font-size:13px}
+
+.grp-hdr td{background:#0b0d13!important;color:#4b5775;font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:7px 14px;font-weight:600;cursor:pointer;user-select:none;border-bottom:1px solid #1e2232}
+.grp-hdr:hover td{background:#101420!important}
+.tog{float:right;transition:transform .15s;display:inline-block}
+.tog.closed{transform:rotate(-90deg)}
+
+.ftr{text-align:center;padding:18px;color:#2a3045;font-size:12px;border-top:1px solid #161926;margin-top:12px}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-l">
+    <div class="shield">🛡</div>
+    <div class="hdr-title">
+      <h1>Hyatt — Integration Health</h1>
+      <p>Falcon Shield · Hyatt (us1)</p>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <div class="ts">Generated: 20 Nov 2026</div>
+    <div class="env">Falcon US-1</div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- KPI tiles -->
+  <div class="kpi-row">
+    <div class="kpi k-total">
+      <div class="kpi-lbl">Total Integrations</div>
+      <div class="kpi-val">43</div>
+      <div class="kpi-sub">37 enabled · 6 disabled</div>
+    </div>
+    <div class="kpi k-ok">
+      <div class="kpi-lbl">Succeeded</div>
+      <div class="kpi-val">27</div>
+      <div class="kpi-sub">62.8% of total</div>
+    </div>
+    <div class="kpi k-fail">
+      <div class="kpi-lbl">Failed</div>
+      <div class="kpi-val">8</div>
+      <div class="kpi-sub">18.6% — action required</div>
+    </div>
+    <div class="kpi k-partial">
+      <div class="kpi-lbl">Partial Success</div>
+      <div class="kpi-val">2</div>
+      <div class="kpi-sub">some checks incomplete</div>
+    </div>
+    <div class="kpi k-issues">
+      <div class="kpi-lbl">Open Issues</div>
+      <div class="kpi-val">16</div>
+      <div class="kpi-sub">across 13 integrations</div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="row2">
+    <div class="card">
+      <div class="card-ttl">Status Distribution</div>
+      <div class="donut-wrap">
+        <!--
+          r=56, circumference=351.86
+          Succeeded 27 → 220.9  start -90°
+          Failed    8  → 65.4   start 136.0°
+          Partial   2  → 16.4   start 202.9°
+          Disabled  6  → 49.1   start 219.7°
+        -->
+        <svg width="150" height="150" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#1e2232" stroke-width="22"/>
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#22c55e" stroke-width="22"
+            stroke-dasharray="220.9 999" transform="rotate(-90 70 70)"/>
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#ef4444" stroke-width="22"
+            stroke-dasharray="65.4 999" transform="rotate(136.0 70 70)"/>
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#f59e0b" stroke-width="22"
+            stroke-dasharray="16.4 999" transform="rotate(202.9 70 70)"/>
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#252a3d" stroke-width="22"
+            stroke-dasharray="49.1 999" transform="rotate(219.7 70 70)"/>
+          <text x="70" y="64" text-anchor="middle" fill="#f1f5f9" font-size="20" font-weight="700" font-family="system-ui">43</text>
+          <text x="70" y="80" text-anchor="middle" fill="#4b5775" font-size="11" font-family="system-ui">integrations</text>
+        </svg>
+        <div class="leg">
+          <div class="leg-item">
+            <div class="leg-dot" style="background:#22c55e"></div>
+            <span class="leg-name">Succeeded</span>
+            <span class="leg-val">27</span><span class="leg-pct">62.8%</span>
+          </div>
+          <div class="leg-item">
+            <div class="leg-dot" style="background:#ef4444"></div>
+            <span class="leg-name">Failed</span>
+            <span class="leg-val">8</span><span class="leg-pct">18.6%</span>
+          </div>
+          <div class="leg-item">
+            <div class="leg-dot" style="background:#252a3d"></div>
+            <span class="leg-name">Not run / disabled</span>
+            <span class="leg-val">6</span><span class="leg-pct">14.0%</span>
+          </div>
+          <div class="leg-item">
+            <div class="leg-dot" style="background:#f59e0b"></div>
+            <span class="leg-name">Partial</span>
+            <span class="leg-val">2</span><span class="leg-pct">4.7%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-ttl">By Integration Type — top 10 (failed highlighted)</div>
+      <div class="tbars" id="tbars"></div>
+    </div>
+  </div>
+
+  <!-- Partial section -->
+  <div class="attn">
+    <div class="sec-hdr">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Partial Success
+      <span class="badge bdg-warn">2 integrations</span>
+    </div>
+    <div class="card" style="padding:0">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:20%">Integration</th>
+            <th style="width:10%">Type</th>
+            <th style="width:9%">Status</th>
+            <th style="width:16%">Degraded Since</th>
+            <th style="width:22%">Issue</th>
+            <th style="width:23%">Remediation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="i-name">Hyatt - Tenable Integration</div></td>
+            <td><div class="i-type">Tenable</div></td>
+            <td><span class="pill p-part">Partial</span></td>
+            <td>
+              <div style="color:#fbbf24;font-size:12px;font-weight:600">≤ 6 Nov 2026</div>
+              <div style="color:#4b5775;font-size:11px">no prior success in history</div>
+            </td>
+            <td><span class="err">Temporary failure, tenant maintenance (warning)</span></td>
+            <td><span class="fix">Monitor for self-resolution after Tenable tenant maintenance. If persisting, re-run the integration or contact Tenable support to confirm maintenance is complete.</span></td>
+          </tr>
+          <tr>
+            <td><div class="i-name">Tableau - Hyatt integration</div></td>
+            <td><div class="i-type">Tableau</div></td>
+            <td><span class="pill p-part">Partial</span></td>
+            <td>
+              <div style="color:#fbbf24;font-size:12px;font-weight:600">≤ 6 Nov 2026</div>
+              <div style="color:#4b5775;font-size:11px">no prior success in history</div>
+            </td>
+            <td><span class="err">Missing IDP — identity provider not linked</span></td>
+            <td><span class="fix">Link an IDP to the Tableau integration in Shield (Settings → Identity Providers). Ensure the Tableau site is connected to the correct IdP.</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Failed section -->
+  <div class="attn">
+    <div class="sec-hdr">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      Failed Integrations
+      <span class="badge bdg-fail">8 total</span>
+    </div>
+    <div class="card" style="padding:0">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:24%">Integration</th>
+            <th style="width:13%">Type</th>
+            <th style="width:7%">Issues</th>
+            <th style="width:28%">Root Cause</th>
+            <th style="width:28%">Remediation</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- Salesforce group -->
+          <tr class="grp-hdr" onclick="toggle('sf')">
+            <td colspan="5">
+              Salesforce — Expired / Failed OAuth (3 integrations)
+              <span class="tog" id="sf-tog">▾</span>
+            </td>
+          </tr>
+          <tr id="sf-body">
+            <td>
+              <div class="i-name">HIC-DEV</div>
+              <div class="i-name" style="margin-top:4px">ALGV-SE</div>
+              <div class="i-name" style="margin-top:4px">MMS-PRD</div>
+            </td>
+            <td><div class="i-type">Salesforce</div></td>
+            <td class="cnt">6</td>
+            <td>
+              <span class="err">HIC-DEV &amp; ALGV-SE: Refresh token expired — re-OAuth required</span><br>
+              <span class="err" style="margin-top:4px;display:block">MMS-PRD: API authentication failed</span>
+            </td>
+            <td><span class="fix">For HIC-DEV and ALGV-SE: re-authorize the Salesforce connected app via OAuth in Shield. For MMS-PRD: verify credentials haven't been rotated; re-enter or re-authorize if needed.</span></td>
+          </tr>
+
+          <tr>
+            <td><div class="i-name">Hyatt_ChatGPT</div></td>
+            <td><div class="i-type">ChatGPT Enterprise</div></td>
+            <td class="cnt">1</td>
+            <td><span class="err">OpenAI API authentication failed — API key invalid or revoked</span></td>
+            <td><span class="fix">Generate a new API key in the OpenAI platform and update it in the Shield integration config.</span></td>
+          </tr>
+
+          <tr>
+            <td><div class="i-name">Hyatt - Jira Cloud Integration</div></td>
+            <td><div class="i-type">Jira Cloud Platform</div></td>
+            <td class="cnt">1</td>
+            <td><span class="err">Only admins can read banner configuration — service account lacks admin role</span></td>
+            <td><span class="fix">Grant the Shield service account Jira administrator permissions, or use a dedicated admin API token with the required scopes.</span></td>
+          </tr>
+
+          <tr>
+            <td><div class="i-name">Hyatt - Akamai Integration</div></td>
+            <td><div class="i-type">Akamai</div></td>
+            <td class="cnt">1</td>
+            <td><span class="err">Missing permissions to fetch EAA directories</span></td>
+            <td><span class="fix">Grant the Shield API client the <code style="color:#93c5fd">EAA-Admin</code> or directory read permission in the Akamai Control Center for the Enterprise Application Access service.</span></td>
+          </tr>
+
+          <tr>
+            <td><div class="i-name">Hyatt - GCP Org Integration</div></td>
+            <td><div class="i-type">GCP Organization</div></td>
+            <td class="cnt">1</td>
+            <td><span class="err">Failed to refresh OAuth token</span></td>
+            <td><span class="fix">Re-authorize the GCP integration via OAuth in Shield. Ensure the service account has not been deleted or had its OAuth consent revoked.</span></td>
+          </tr>
+
+          <tr>
+            <td><div class="i-name">Hyatt - Figma Integration</div></td>
+            <td><div class="i-type">Figma</div></td>
+            <td class="cnt">1</td>
+            <td><span class="err">Missing Tenant ID — config incomplete</span></td>
+            <td><span class="fix">Supply the Figma organization/tenant ID in the Shield integration settings. Find this in Figma Admin → Organization Settings.</span></td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="ftr">Falcon Shield · Hyatt (us1) · 20 Nov 2026 · 43 integrations total</div>
+
+<script>
+const types = [
+  {n:'Salesforce',            t:9,  f:3},
+  {n:'CyberArk Identity',     t:3,  f:0},
+  {n:'Datadog',               t:2,  f:0},
+  {n:'ServiceNow',            t:2,  f:0},
+  {n:'Coupa',                 t:2,  f:0},
+  {n:'DocuSign',              t:2,  f:0},
+  {n:'M365 / Teams / Intune', t:3,  f:0},
+  {n:'ChatGPT Enterprise',    t:1,  f:1},
+  {n:'Jira Cloud Platform',   t:1,  f:1},
+  {n:'GCP Organization',      t:1,  f:1},
+];
+const max = Math.max(...types.map(x=>x.t));
+const wrap = document.getElementById('tbars');
+types.forEach(d=>{
+  const barW = (d.t/max*100).toFixed(1);
+  const fPct = (d.f/d.t*100).toFixed(1);
+  const oPct = (100-fPct).toFixed(1);
+  const failLabel = d.f>0 ? ` &nbsp;<span style="color:#f87171;font-weight:600">${d.f} failed</span>` : '';
+  wrap.innerHTML += `
+    <div class="tbar-row">
+      <div class="tbar-hdr">
+        <span class="tbar-name">${d.n}</span>
+        <span class="tbar-cnt">${d.t}${failLabel}</span>
+      </div>
+      <div class="tbar-track" style="width:${barW}%">
+        <div class="tbar-fill f-ok"  style="width:${oPct}%"></div>
+        <div class="tbar-fill f-fail" style="width:${fPct}%"></div>
+      </div>
+    </div>`;
+});
+
+function toggle(id){
+  const row = document.getElementById(id+'-body');
+  const tog = document.getElementById(id+'-tog');
+  const hidden = row.style.display === 'none';
+  row.style.display = hidden ? '' : 'none';
+  tog.classList.toggle('closed', !hidden);
+}
+</script>
+</body>
+</html>

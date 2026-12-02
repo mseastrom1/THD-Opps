@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Depot · Shield Integration Health</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0f17;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
+
+.hdr{background:#131620;border-bottom:1px solid #1e2232;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.hdr-l{display:flex;align-items:center;gap:14px}
+.shield{width:38px;height:38px;background:linear-gradient(135deg,#2563eb,#1e40af);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.hdr-title h1{font-size:17px;font-weight:600;color:#f1f5f9}
+.hdr-title p{font-size:12px;color:#4b5775;margin-top:1px}
+.hdr-r{text-align:right}
+.ts{font-size:12px;color:#4b5775}
+.env{display:inline-block;background:#0f2244;color:#60a5fa;border:1px solid #1d4ed840;border-radius:4px;padding:2px 9px;font-size:11px;font-weight:600;margin-top:3px}
+
+.main{padding:24px 32px;max-width:1360px;margin:0 auto}
+
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+.kpi{background:#131620;border:1px solid #1e2232;border-radius:8px;padding:16px 18px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi.k-total::before{background:#3b82f6}
+.kpi.k-ok::before{background:#22c55e}
+.kpi.k-fail::before{background:#ef4444}
+.kpi.k-partial::before{background:#f59e0b}
+.kpi.k-issues::before{background:#a855f7}
+.kpi-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#4b5775;margin-bottom:5px}
+.kpi-val{font-size:30px;font-weight:700;line-height:1;margin-bottom:3px}
+.kpi.k-total .kpi-val{color:#93c5fd}
+.kpi.k-ok .kpi-val{color:#4ade80}
+.kpi.k-fail .kpi-val{color:#f87171}
+.kpi.k-partial .kpi-val{color:#fbbf24}
+.kpi.k-issues .kpi-val{color:#c084fc}
+.kpi-sub{font-size:12px;color:#4b5775}
+
+.row2{display:grid;grid-template-columns:380px 1fr;gap:14px;margin-bottom:22px}
+.card{background:#131620;border:1px solid #1e2232;border-radius:8px;padding:20px}
+.card-ttl{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:16px}
+
+.donut-wrap{display:flex;align-items:center;gap:22px}
+.leg{display:flex;flex-direction:column;gap:9px;flex:1}
+.leg-item{display:flex;align-items:center;gap:8px}
+.leg-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.leg-name{color:#94a3b8;font-size:12px;flex:1}
+.leg-val{font-weight:600;color:#e2e8f0;font-size:12px}
+.leg-pct{color:#4b5775;font-size:11px;margin-left:3px}
+
+.tbars{display:flex;flex-direction:column;gap:9px}
+.tbar-hdr{display:flex;justify-content:space-between;margin-bottom:4px}
+.tbar-name{font-size:12px;color:#cbd5e1}
+.tbar-cnt{font-size:11px;color:#4b5775}
+.tbar-track{height:7px;background:#1e2232;border-radius:4px;overflow:hidden;display:flex}
+.tbar-fill{height:100%}
+.f-ok{background:#22c55e}
+.f-fail{background:#ef4444}
+.f-part{background:#f59e0b}
+.f-dis{background:#2d3348}
+
+.sec-hdr{font-size:14px;font-weight:600;color:#e2e8f0;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.badge{display:inline-block;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:600}
+.bdg-fail{background:#ef444415;color:#f87171;border:1px solid #ef444430}
+.bdg-warn{background:#f59e0b15;color:#fbbf24;border:1px solid #f59e0b30}
+.attn{margin-bottom:22px}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#4b5775;padding:9px 14px;border-bottom:1px solid #1e2232;font-weight:600;background:#0f1119}
+td{padding:10px 14px;border-bottom:1px solid #161926;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#161926}
+.i-name{color:#e2e8f0;font-weight:500;font-size:13px}
+.i-type{color:#4b5775;font-size:11px;margin-top:2px}
+.pill{display:inline-block;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600}
+.p-fail{background:#ef444415;color:#f87171;border:1px solid #ef444430}
+.p-part{background:#f59e0b15;color:#fbbf24;border:1px solid #f59e0b30}
+.err{color:#fca5a5;font-size:12px}
+.fix{color:#86efac;font-size:12px}
+.cnt{color:#f87171;font-weight:600;font-size:13px}
+
+.grp-hdr td{background:#0b0d13!important;color:#4b5775;font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:7px 14px;font-weight:600;cursor:pointer;user-select:none;border-bottom:1px solid #1e2232}
+.grp-hdr:hover td{background:#101420!important}
+.tog{float:right;transition:transform .15s;display:inline-block}
+.tog.closed{transform:rotate(-90deg)}
+
+.ftr{text-align:center;padding:18px;color:#2a3045;font-size:12px;border-top:1px solid #161926;margin-top:12px}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-l">
+    <div class="shield">🛡</div>
+    <div class="hdr-title">
+      <h1>Home Depot — Integration Health</h1>
+      <p>Falcon Shield · Home Depot - Primary (us1)</p>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <div class="ts">Generated: 1 Dec 2026</div>
+    <div class="env">Falcon US-1</div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- KPI tiles -->
+  <div class="kpi-row">
+    <div class="kpi k-total">
+      <div class="kpi-lbl">Total Integrations</div>
+      <div class="kpi-val">218</div>
+      <div class="kpi-sub">145 enabled · 73 disabled</div>
+    </div>
+    <div class="kpi k-ok">
+      <div class="kpi-lbl">Succeeded</div>
+      <div class="kpi-val">141</div>
+      <div class="kpi-sub">64.7% of total</div>
+    </div>
+    <div class="kpi k-fail">
+      <div class="kpi-lbl">Failed</div>
+      <div class="kpi-val">2</div>
+      <div class="kpi-sub">0.9% — action required</div>
+    </div>
+    <div class="kpi k-partial">
+      <div class="kpi-lbl">Partial Success</div>
+      <div class="kpi-val">2</div>
+      <div class="kpi-sub">some checks incomplete</div>
+    </div>
+    <div class="kpi k-issues">
+      <div class="kpi-lbl">Open Issues</div>
+      <div class="kpi-val">12</div>
+      <div class="kpi-sub">across 11 integrations</div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="row2">
+    <div class="card">
+      <div class="card-ttl">Status Distribution</div>
+      <div class="donut-wrap">
+        <!--
+          r=56, circumference=351.86
+          Succeeded 141/218 → 227.6  rotate(-90 70 70)
+          Failed      2/218 →   3.2  rotate(142.8 70 70)
+          Partial     2/218 →   3.2  rotate(146.1 70 70)
+          Disabled   73/218 → 117.6  rotate(149.4 70 70)
+        -->
+        <svg width="150" height="150" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#1e2232" stroke-width="22"/>
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#22c55e" stroke-width="22"
+            stroke-dasharray="227.6 999" transform="rotate(-90 70 70)"/>
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#ef4444" stroke-width="22"
+            stroke-dasharray="3.2 999" transform="rotate(142.8 70 70)"/>
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#f59e0b" stroke-width="22"
+            stroke-dasharray="3.2 999" transform="rotate(146.1 70 70)"/>
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#252a3d" stroke-width="22"
+            stroke-dasharray="117.6 999" transform="rotate(149.4 70 70)"/>
+          <text x="70" y="64" text-anchor="middle" fill="#f1f5f9" font-size="20" font-weight="700" font-family="system-ui">218</text>
+          <text x="70" y="80" text-anchor="middle" fill="#4b5775" font-size="11" font-family="system-ui">integrations</text>
+        </svg>
+        <div class="leg">
+          <div class="leg-item">
+            <div class="leg-dot" style="background:#22c55e"></div>
+            <span class="leg-name">Succeeded</span>
+            <span class="leg-val">141</span><span class="leg-pct">64.7%</span>
+          </div>
+          <div class="leg-item">
+            <div class="leg-dot" style="background:#252a3d"></div>
+            <span class="leg-name">Not run / disabled</span>
+            <span class="leg-val">73</span><span class="leg-pct">33.5%</span>
+          </div>
+          <div class="leg-item">
+            <div class="leg-dot" style="background:#ef4444"></div>
+            <span class="leg-name">Failed</span>
+            <span class="leg-val">2</span><span class="leg-pct">0.9%</span>
+          </div>
+          <div class="leg-item">
+            <div class="leg-dot" style="background:#f59e0b"></div>
+            <span class="leg-name">Partial</span>
+            <span class="leg-val">2</span><span class="leg-pct">0.9%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-ttl">By Integration Type — top 10 (failed highlighted)</div>
+      <div class="tbars" id="tbars"></div>
+    </div>
+  </div>
+
+  <!-- Partial section -->
+  <div class="attn">
+    <div class="sec-hdr">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Partial Success
+      <span class="badge bdg-warn">2 integrations</span>
+    </div>
+    <div class="card" style="padding:0">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:20%">Integration</th>
+            <th style="width:10%">Type</th>
+            <th style="width:9%">Status</th>
+            <th style="width:16%">Degraded Since</th>
+            <th style="width:22%">Issue</th>
+            <th style="width:23%">Remediation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="i-name">Workday (S00933)</div></td>
+            <td><div class="i-type">Workday</div></td>
+            <td><span class="pill p-part">Partial</span></td>
+            <td>
+              <div style="color:#fbbf24;font-size:12px;font-weight:600">≤ 18 Nov 2026</div>
+              <div style="color:#4b5775;font-size:11px">no prior success in history</div>
+            </td>
+            <td><span class="err">Missing Credentials — integration credentials not configured</span></td>
+            <td><span class="fix">Re-enter or update the Workday API credentials (service account / API key) in the Shield integration configuration under Settings → Credentials.</span></td>
+          </tr>
+          <tr>
+            <td><div class="i-name">Google Workspace (S05603)</div></td>
+            <td><div class="i-type">GWS Admin</div></td>
+            <td><span class="pill p-part">Partial</span></td>
+            <td>
+              <div style="color:#fbbf24;font-size:12px;font-weight:600">≤ 18 Nov 2026</div>
+              <div style="color:#4b5775;font-size:11px">no prior success in history</div>
+            </td>
+            <td><span class="err">Missing permissions to SSO with third-party IdP — custom role lacks "Groups &gt; Read"</span></td>
+            <td><span class="fix">In Google Workspace Admin Console, add the <code style="color:#93c5fd">Groups &gt; Read</code> permission to the custom role used by the Shield service account so it can read SSO status with the third-party IdP.</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Failed section -->
+  <div class="attn">
+    <div class="sec-hdr">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      Failed Integrations
+      <span class="badge bdg-fail">2 total</span>
+    </div>
+    <div class="card" style="padding:0">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:24%">Integration</th>
+            <th style="width:13%">Type</th>
+            <th style="width:7%">Issues</th>
+            <th style="width:28%">Root Cause</th>
+            <th style="width:28%">Remediation</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <tr>
+            <td><div class="i-name">Gemini Enterprise (S05602)</div><div class="i-type" style="margin-top:4px;color:#f87171;font-size:11px">Failed since 21 Nov 2026 (~10 days ago)</div></td>
+            <td><div class="i-type">Gemini Enterprise</div></td>
+            <td class="cnt">1</td>
+            <td><span class="err">Failed to refresh OAuth token — Google OAuth credentials expired or revoked</span></td>
+            <td><span class="fix">Re-authorize the Gemini Enterprise integration via OAuth in Shield. Verify the Google Workspace OAuth app consent has not been revoked, then reconnect the integration.</span></td>
+          </tr>
+
+          <tr>
+            <td><div class="i-name">Azure DevOps for IDW Platform (S04112)</div><div class="i-type" style="margin-top:4px;color:#4b5775;font-size:11px">No job history on record</div></td>
+            <td><div class="i-type">Azure DevOps</div></td>
+            <td class="cnt">0</td>
+            <td><span class="err">No job history — integration may never have successfully run; root cause unknown</span></td>
+            <td><span class="fix">Re-run the integration to surface specific errors. If no data is returned, verify the Azure DevOps PAT or service principal credentials are configured correctly, or remove the integration if it is stale.</span></td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="ftr">Falcon Shield · Home Depot - Primary (us1) · 1 Dec 2026 · 218 integrations total</div>
+
+<script>
+const types = [
+  {n:'DocuSign',                t:143, f:0},
+  {n:'Zendesk',                 t:17,  f:0},
+  {n:'Salesforce',              t:12,  f:0},
+  {n:'Slack',                   t:4,   f:0},
+  {n:'Microsoft Power Platform',t:3,   f:0},
+  {n:'ServiceNow',              t:2,   f:0},
+  {n:'DocuSign (Multi-Account)',t:2,   f:0},
+  {n:'SharePoint + OneDrive',   t:2,   f:0},
+  {n:'Gemini Enterprise',       t:1,   f:1},
+  {n:'Azure DevOps',            t:1,   f:1},
+];
+const max = Math.max(...types.map(x=>x.t));
+const wrap = document.getElementById('tbars');
+types.forEach(d=>{
+  const barW = Math.max((d.t/max*100).toFixed(1), 1.5);
+  const fPct = (d.f/d.t*100).toFixed(1);
+  const oPct = (100-fPct).toFixed(1);
+  const failLabel = d.f>0 ? ` &nbsp;<span style="color:#f87171;font-weight:600">${d.f} failed</span>` : '';
+  wrap.innerHTML += `
+    <div class="tbar-row">
+      <div class="tbar-hdr">
+        <span class="tbar-name">${d.n}</span>
+        <span class="tbar-cnt">${d.t}${failLabel}</span>
+      </div>
+      <div class="tbar-track" style="width:${barW}%">
+        <div class="tbar-fill f-ok"  style="width:${oPct}%"></div>
+        <div class="tbar-fill f-fail" style="width:${fPct}%"></div>
+      </div>
+    </div>`;
+});
+
+function toggle(id){
+  const row = document.getElementById(id+'-body');
+  const tog = document.getElementById(id+'-tog');
+  const hidden = row.style.display === 'none';
+  row.style.display = hidden ? '' : 'none';
+  tog.classList.toggle('closed', !hidden);
+}
+</script>
+</body>
+</html>
