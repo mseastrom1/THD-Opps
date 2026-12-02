@@ -63,7 +63,15 @@ body{background:#0d0d0d;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFo
 .badge{display:inline-block;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:600}
 .bdg-fail{background:#ef444415;color:#f87171;border:1px solid #ef444430}
 .bdg-warn{background:#f59e0b15;color:#fbbf24;border:1px solid #f59e0b30}
-.attn{margin-bottom:22px}
+.attn-list{display:flex;flex-direction:column;gap:10px}
+.attn-item{border-radius:6px;padding:12px 14px;border-left:3px solid}
+.attn-item.a-fail{background:#ef444410;border-color:#ef4444}
+.attn-item.a-part{background:#f59e0b10;border-color:#f59e0b}
+.attn-item.a-issue{background:#ff660010;border-color:#ff6600}
+.attn-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.attn-name{font-size:13px;font-weight:600;color:#e2e8f0;flex:1}
+.attn-since{font-size:11px;color:#666666}
+.attn-msg{font-size:12px;color:#aaaaaa;line-height:1.5}
 
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#666666;padding:9px 14px;border-bottom:1px solid #2a2a2a;font-weight:600;background:#0a0a0a}
@@ -185,8 +193,8 @@ tbody tr:hover td{background:#1a1a1a}
     </div>
 
     <div class="card">
-      <div class="card-ttl">By Integration Type</div>
-      <div class="tbars" id="tbars"></div>
+      <div class="card-ttl">Integrations Requiring Attention</div>
+      <div class="attn-list" id="attn-list"></div>
     </div>
   </div>
 
@@ -283,34 +291,51 @@ tbody tr:hover td{background:#1a1a1a}
 <div class="ftr">Falcon Shield · Home Depot - Primary (us1) · 1 Dec 2026 · 218 integrations · data from Shield Admin API</div>
 
 <script>
-const types = [
-  {n:'Zendesk',                 t:17,  f:0},
-  {n:'Salesforce',              t:12,  f:0},
-  {n:'Slack',                   t:4,   f:0},
-  {n:'Microsoft Power Platform',t:3,   f:0},
-  {n:'ServiceNow',              t:2,   f:0},
-  {n:'DocuSign (Multi-Account)',t:2,   f:0},
-  {n:'SendGrid',                t:2,   f:0},
-  {n:'Teams',                   t:2,   f:0},
-  {n:'SharePoint + OneDrive',   t:2,   f:0},
+const attnItems = [
+  {
+    cls: 'a-fail',
+    name: 'Gemini Enterprise (S05602)',
+    type: 'Gemini Enterprise',
+    status: 'Failed',
+    since: 'Since 21 Nov 2026',
+    msg: 'authentication_failure — Failed to refresh OAuth token. Re-authorize the integration in Shield to restore data collection.'
+  },
+  {
+    cls: 'a-fail',
+    name: 'Azure DevOps for IDW Platform (S04112)',
+    type: 'Azure DevOps',
+    status: 'Failed',
+    since: 'Never succeeded',
+    msg: 'suspended_integration — OAuth configuration is incomplete. Complete the OAuth setup in Shield integration settings.'
+  },
+  {
+    cls: 'a-part',
+    name: 'Workday (S00933)',
+    type: 'Workday',
+    status: 'Partial',
+    since: 'Since 18 Nov 2026',
+    msg: 'Consistently partial — some jobs failing with tenant_maintenance. Check Workday maintenance windows and service account permissions.'
+  },
+  {
+    cls: 'a-part',
+    name: 'Google Workspace (S05603)',
+    type: 'GWS Admin',
+    status: 'Partial',
+    since: 'Since 18 Nov 2026',
+    msg: 'Consistently partial — one or more data collection actions not completing. Verify Shield service account has all required Admin SDK scopes.'
+  },
 ];
-const max = Math.max(...types.map(x=>x.t));
-const wrap = document.getElementById('tbars');
-types.forEach(d=>{
-  const barW = Math.max((d.t/max*100).toFixed(1), 1.5);
-  const fPct = (d.f/d.t*100).toFixed(1);
-  const oPct = (100-fPct).toFixed(1);
-  const failLabel = d.f>0 ? ` &nbsp;<span style="color:#f87171;font-weight:600">${d.f} failed</span>` : '';
+
+const wrap = document.getElementById('attn-list');
+attnItems.forEach(d => {
   wrap.innerHTML += `
-    <div class="tbar-row">
-      <div class="tbar-hdr">
-        <span class="tbar-name">${d.n}</span>
-        <span class="tbar-cnt">${d.t}${failLabel}</span>
+    <div class="attn-item ${d.cls}">
+      <div class="attn-top">
+        <span class="attn-name">${d.name}</span>
+        <span class="pill ${d.cls === 'a-fail' ? 'p-fail' : 'p-part'}">${d.status}</span>
+        <span class="attn-since">${d.since}</span>
       </div>
-      <div class="tbar-track" style="width:${barW}%">
-        <div class="tbar-fill f-ok"  style="width:${oPct}%"></div>
-        <div class="tbar-fill f-fail" style="width:${fPct}%"></div>
-      </div>
+      <div class="attn-msg"><span style="color:#666">${d.type}</span> — ${d.msg}</div>
     </div>`;
 });
 
